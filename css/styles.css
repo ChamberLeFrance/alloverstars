@@ -1,0 +1,252 @@
+/* === GLOBAL === */
+:root {
+    --color-white: #ffffff;
+    --color-black: #000000;
+    --color-red: #ff0000;
+    --font-logo: 'Montserrat', sans-serif;
+    --font-ui: 'Outfit', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--color-white);
+    font-family: var(--font-ui);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* === LAYOUT === */
+.reference-layout {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+}
+
+/* --- LADO ESQUERDO: IMAGEM --- */
+.left-image-side {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55%; /* Ocupa pouco mais da metade */
+    height: 100%;
+    /* O clip path faz o corte em diagonal. Topo vai até 100% da largura do container (55% da tela), e a base recua pra trás. */
+    clip-path: polygon(0 0, 100% 0, 20% 100%, 0 100%);
+    z-index: 2;
+    overflow: hidden;
+}
+
+.bg-image {
+    width: 100vw; /* Faz a imagem cobrir a tela real para não distorcer no clip */
+    height: 100%;
+    /* Imagem enviada pelo usuário (salva localmente) */
+    background-image: url('../fundo.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+.overlay-shadow {
+    position: absolute;
+    top:0; left:0; width:100%; height:100%;
+    background: linear-gradient(90deg, transparent 40%, rgba(0,0,0,0.5) 100%);
+}
+
+/* --- LADO DIREITO: TEXTOS E TOPOGRAFIA --- */
+.right-content-side {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background-color: var(--color-white);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* Padrão de Topografia (Linhas em SVG inseridas via data URI no background) */
+.topo-pattern {
+    position: absolute;
+    width: 800px;
+    height: 800px;
+    opacity: 0.15;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23112233' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
+    background-size: 80px 80px;
+    z-index: 1;
+}
+
+.topo-top {
+    top: -100px;
+    left: 40%;
+    transform: rotate(15deg);
+}
+
+.topo-bottom {
+    bottom: -150px;
+    right: -100px;
+} /* Para as linhas reais estilo montanha precisaria de um SVG complexo, usaremos CSS refinado se possível ou este pattern limpo */
+
+/* Faremos círculos concêntricos para simular linhas topográficas com div */
+.topo-lines {
+    position: absolute;
+    width: 60vw;
+    height: 60vw;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.2);
+    box-shadow: 
+        inset 0 0 0 20px #fff, inset 0 0 0 21px rgba(0,0,0,0.2),
+        inset 0 0 0 40px #fff, inset 0 0 0 41px rgba(0,0,0,0.2),
+        inset 0 0 0 60px #fff, inset 0 0 0 61px rgba(0,0,0,0.2),
+        inset 0 0 0 80px #fff, inset 0 0 0 81px rgba(0,0,0,0.2);
+    opacity: 0.5;
+    z-index: 1;
+}
+.topo-top { top: -20vh; left: 45vw; transform: scaleY(0.7) rotate(45deg); }
+.topo-bottom { bottom: -30vh; right: -10vw; transform: scaleY(0.6) rotate(-30deg); }
+
+
+.content-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 50%; /* Ocupa metade direita da tela */
+    padding-right: 8vw;
+    padding-top: 5vh;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+}
+
+/* LOGO COMO NA REFERÊNCIA */
+.logo-container {
+    margin-bottom: 25vh; /* Empurra os textos para baixo para dar espaço igual na ref */
+    position: relative;
+}
+
+.logo-overstars {
+    font-family: var(--font-logo);
+    font-size: 5.5rem;
+    font-weight: 900;
+    color: var(--color-black);
+    letter-spacing: 2px;
+    line-height: 0.9;
+    /* Esticando um pouco o texto horizontalmente para imitar a fonte da imagem */
+    transform: scaleX(1.1);
+    transform-origin: right;
+}
+
+.logo-battle {
+    font-family: var(--font-logo);
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--color-white);
+    /* Borda vermelha e preenchimento branco contornado */
+    -webkit-text-stroke: 2px var(--color-red);
+    letter-spacing: 6px;
+    line-height: 1;
+    margin-top: -10px;
+    text-transform: uppercase;
+    transform: scaleX(1.1);
+    transform-origin: right;
+    /* Estilo igual da imagem (BATTLE vermelho outline ou preenchido dependendo da leitura, preenchimento vermelho é mais impactante entao ajustamos para vermelho sólido com traços, parecia ser Outline) */
+    color: var(--color-red);
+    -webkit-text-stroke: 1px var(--color-red);
+    text-shadow: 2px 2px 0px white, -1px -1px 0 white; /* Simula contorno interno se misturado */
+}
+
+/* AREA DE AÇÃO E BOTÃO */
+.action-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1.5rem;
+}
+
+.welcome-text {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #444;
+    letter-spacing: 1px;
+}
+
+.btn-login {
+    display: inline-block;
+    padding: 1rem 4rem;
+    background-color: var(--color-black);
+    color: var(--color-white);
+    font-family: var(--font-ui);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 4px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    border: 2px solid var(--color-black);
+    /* Melhoramento na estética mantendo-se fiel ao minimalismo */
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+}
+
+.btn-login:hover {
+    background-color: var(--color-white);
+    color: var(--color-black);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--color-red);
+}
+
+/* Topographic overlay trick to replace the dots */
+.topo-pattern { display: none; } /* hiding dots in favor of custom circles */
+
+.topo-top, .topo-bottom {
+    display: block;
+    position: absolute;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    /* Creates topographic organic shapes instead of solid circles */
+}
+
+/* Beautiful organic topographic lines using multiple layered paths/shadows via CSS */
+.topo-top {
+    width: 30vw; height: 30vw;
+    top: -5vw; left: 40vw;
+    box-shadow: 
+        inset 0 0 0 15px #fff, inset 0 0 0 16px rgba(0,0,0,0.3),
+        inset 0 0 0 30px #fff, inset 0 0 0 31px rgba(0,0,0,0.3),
+        inset 0 0 0 45px #fff, inset 0 0 0 46px rgba(0,0,0,0.3);
+}
+
+.topo-bottom {
+    width: 40vw; height: 40vw;
+    bottom: -10vw; right: -15vw;
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    box-shadow: 
+        inset 0 0 0 20px #fff, inset 0 0 0 21px rgba(0,0,0,0.3),
+        inset 0 0 0 40px #fff, inset 0 0 0 41px rgba(0,0,0,0.3),
+        inset 0 0 0 60px #fff, inset 0 0 0 61px rgba(0,0,0,0.3);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+    .left-image-side {
+        width: 100%; height: 50vh;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 80%);
+    }
+    .right-content-side {
+        align-items: flex-end;
+    }
+    .content-wrapper {
+        width: 100%;
+        padding: 2rem;
+        padding-top: 55vh;
+        align-items: center;
+        text-align: center;
+    }
+    .logo-container { margin-bottom: 2rem; }
+    .action-area { align-items: center; }
+}

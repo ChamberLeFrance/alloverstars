@@ -1,0 +1,24 @@
+{
+  "name": "all-overstars",
+  "version": "1.0.0",
+  "description": "All Overstars - Battle RPG",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . All-Overstars --platform=win32 --arch=x64 --out=dist --overwrite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^34.3.0",
+    "electron-packager": "^17.1.2"
+  },
+  "build": {
+    "appId": "com.overstars.battle",
+    "win": {
+      "target": "nsis",
+      "icon": "fundo.jpg"
+    }
+  }
+}
