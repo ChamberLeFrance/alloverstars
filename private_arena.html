@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overstars - Arena Particular</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/private_arena.css">
+    <link rel="stylesheet" href="css/zaun_arena.css">
+</head>
+<body>
+    <!-- ====== GATE DE ACESSO (SENHA) ====== -->
+    <div id="password-gate" class="gate-overlay">
+        <div class="gate-content">
+            <div class="lock-icon">🔒</div>
+            <h1>ARENA PARTICULAR</h1>
+            <p>Insira a credencial de acesso para continuar</p>
+            <div class="input-group">
+                <input type="password" id="gate-pass" placeholder="Senha" maxlength="4">
+                <button id="btn-enter">ACESSAR</button>
+            </div>
+            <p id="error-msg" class="error-msg"></p>
+        </div>
+    </div>
+
+    <!-- ====== SELEÇÃO DE CAMPEÕES (HIDDEN) ====== -->
+    <div id="champion-select" class="select-container hidden">
+        <div class="selection-wrapper">
+            <!-- PAINEL ESQUERDA: SPLASH ART E STATS -->
+            <aside class="char-preview-panel">
+                <div class="splash-container">
+                    <img id="det-img-large" src="" alt="">
+                    <div class="splash-overlay"></div>
+                </div>
+                <div class="char-details-info">
+                    <h1 id="det-name-large">---</h1>
+                    <div class="det-tags-row" id="det-tags-large"></div>
+                    <div class="char-stats-row">
+                        <div class="stat-box">HP <span id="det-hp-large">0</span></div>
+                        <div class="stat-box">ATK <span id="det-atk-large">0</span></div>
+                        <div class="stat-box">DEF <span id="det-def-large">0</span></div>
+                    </div>
+                    <button class="btn-ver-habilidades">VER HABILIDADES ▶</button>
+                </div>
+            </aside>
+
+            <!-- CONTEÚDO CENTRAL E DIREITO -->
+            <div class="main-selection-area">
+                <header class="select-header">
+                    <button class="btn-back-lobby" onclick="location.href='lobby.html'">← VOLTAR</button>
+                    <h2 class="title-main">SELECIONE SEU TIME!</h2>
+                    
+                    <!-- Filtros de Classe -->
+                    <nav class="class-filters">
+                        <button class="filter-btn active" data-category="all">
+                            <span class="filter-icon">▤</span> TODOS
+                        </button>
+                        <button class="filter-btn" data-category="Lutador">
+                            <span class="filter-icon">🛡️</span> Lutador
+                        </button>
+                        <button class="filter-btn" data-category="Curandeiro">
+                            <span class="filter-icon">⚕️</span> Suporte
+                        </button>
+                        <button class="filter-btn" data-category="Mago">
+                            <span class="filter-icon">⌛</span> Mago
+                        </button>
+                        <button class="filter-btn" data-category="Tank">
+                            <span class="filter-icon">🛡️</span> Tank
+                        </button>
+                    </nav>
+                </header>
+
+                <main class="grid-layout">
+                    <div id="champions-grid" class="champions-grid">
+                        <!-- Gerado via JS -->
+                    </div>
+                </main>
+
+                <footer class="selection-footer">
+                    <div class="selection-counter" id="selection-counter">0 / 5 selecionados</div>
+                    <button class="btn-confirm-team" id="btn-lock-in" disabled onclick="transitionToEnemyConfig()">
+                        CONFIRMAR 0/5
+                    </button>
+                </footer>
+            </div>
+
+            <!-- PAINEL DIREITO: SEU TIME -->
+            <aside class="team-summary-panel">
+                <h3>SEU TIME</h3>
+                <div class="team-slots" id="team-slots">
+                    <div class="slot empty" data-index="0"><span class="slot-num">1</span></div>
+                    <div class="slot empty" data-index="1"><span class="slot-num">2</span></div>
+                    <div class="slot empty" data-index="2"><span class="slot-num">3</span></div>
+                    <div class="slot empty" data-index="3"><span class="slot-num">4</span></div>
+                    <div class="slot empty" data-index="4"><span class="slot-num">5</span></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- modal para configuração de inimigos -->
+    <div id="enemy-config-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>CUSTOMIZE SEUS ALVOS</h2>
+            
+            <div class="enemy-add-controls">
+                <button class="btn-add-enemy" onclick="addEnemy('tronco')">+ Adicionar Tronco</button>
+                <button class="btn-add-enemy" onclick="addEnemy('eldora')">+ Adicionar Eldora</button>
+            </div>
+
+            <div class="config-grid-scrollable" id="enemy-config-list">
+                <!-- Injected via JS: Each enemy will have its own card -->
+            </div>
+
+            <div class="config-footer">
+                <button class="btn-cancel" onclick="closeEnemyConfig()">VOLTAR</button>
+                <button class="btn-start" onclick="startCustomBattle()">ENTRAR NA ARENA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== CENA DE BATALHA (HIDDEN INICIALMENTE) ====== -->
+    <div id="battle-scene" class="hidden battle-arena">
+        <div class="arena-bg"></div>
+        <div class="arena-overlay"></div>
+
+        <div class="battle-container">
+        <!-- NOVO HUD SUPERIOR -->
+        <header class="arena-header-top">
+            <div class="header-content">
+                <div class="ornament left"></div>
+                <div class="arena-title-container">
+                    <span class="arena-label">ARENA PARTICULAR</span>
+                    <div class="arena-hp-bar">
+                        <div class="hp-fill" id="enemy-hp-fill" style="width: 100%;"></div>
+                        <div class="hp-spark"></div>
+                    </div>
+                </div>
+                <div class="ornament right"></div>
+            </div>
+            <div class="mode-indicator">Modo de Teste</div>
+        </header>
+
+        <div class="battle-layout-wrapper">
+            <!-- PAINEL ESQUERDA: AÇÕES E STATUS -->
+            <aside class="player-sidebar">
+                <div class="active-char-profile">
+                    <div class="profile-portrait">
+                        <div id="selected-portrait"></div>
+                        <div class="portrait-frame"></div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="active-card-name">SELECIONE</h2>
+                        <div class="mini-bars">
+                            <div class="mini-bar hp">
+                                <div class="fill" id="active-hp-fill" style="width: 100%;"></div>
+                            </div>
+                            <div class="mini-bar stamina">
+                                <div class="fill" id="active-stamina-fill" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="action-menu-vertical">
+                    <button class="action-btn-premium" onclick="battleAction('atacar')">
+                        <span class="btn-text">ATACAR</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                    <button class="action-btn-premium" onclick="battleAction('defesa')">
+                        <span class="btn-text">DEFESA</span>
+                    </button>
+                    
+                    <div class="skills-grid-sidebar">
+                        <div class="skill-slot" onclick="battleAction('skill1')" id="skill-1-btn">
+                            <img src="REFERENCIA/TlkSprite/skills/default.png" id="skill-1-img">
+                            <div class="skill-frame"></div>
+                        </div>
+                        <div class="skill-slot" onclick="battleAction('skill2')" id="skill-2-btn">
+                            <img src="REFERENCIA/TlkSprite/skills/default.png" id="skill-2-img">
+                            <div class="skill-frame"></div>
+                        </div>
+                        <div class="skill-slot" onclick="battleAction('skill3')" id="skill-3-btn">
+                            <img src="REFERENCIA/TlkSprite/skills/default.png" id="skill-1-img">
+                            <div class="skill-frame"></div>
+                        </div>
+                        <div class="skill-slot ultimate" onclick="battleAction('ultimate')" id="ult-btn">
+                            <img src="REFERENCIA/TlkSprite/skills/default.png" id="ult-img">
+                            <div class="skill-frame"></div>
+                        </div>
+                    </div>
+
+                    <button class="action-btn-premium btn-itens" onclick="battleAction('itens')">
+                        <span class="btn-text">ITENS</span>
+                    </button>
+
+                    <button class="btn-end-turn-premium" id="btn-end-turn" onclick="endPlayerTurn()">
+                        FINALIZAR TURNO
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- CENTRO: CAMPO DE BATALHA -->
+            <main class="battle-field-center">
+                <div class="field-zone enemy-zone">
+                    <div class="field-row" id="enemy-arena"></div>
+                </div>
+                
+                <div class="battle-divider-central">
+                    <div class="divider-line"></div>
+                    <div class="vs-indicator">VS</div>
+                    <div class="divider-line"></div>
+                </div>
+
+                <div class="field-zone player-zone">
+                    <div class="field-row" id="player-arena"></div>
+                </div>
+            </main>
+
+            <!-- DIREITA: LOG DE BATALHA (PERGAMINHO) -->
+            <aside class="battle-log-sidebar">
+                <div class="scroll-container">
+                    <div class="scroll-wood top"></div>
+                    <div class="scroll-paper">
+                        <div class="log-content" id="battle-log">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                    <div class="scroll-wood bottom"></div>
+                </div>
+            </aside>
+        </div>
+
+        <div id="battle-tooltip" class="battle-tooltip"></div>
+        <div id="turn-announcement" class="hidden">
+            <h2 id="turn-text">SEU TURNO</h2>
+        </div>
+        
+        <!-- MODAL DE RESULTADO -->
+        <div class="result-modal" id="result-modal">
+            <div class="result-content">
+                <h2 id="result-title">VITÓRIA!</h2>
+                <button onclick="location.reload()">VOLTAR</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/characters.js"></script>
+    <script src="js/private_arena.js"></script>
+</body>
+</html>
